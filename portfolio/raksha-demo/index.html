@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raksha | Digital Material Passport</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef6ec;--mint:#d4ebd8;--sage:#a6cfab;--moss:#5f9a73;--deep:#2b5a42;--ink:#1c3629;--peach:#efc7a3;--card:rgba(255,255,255,.55);--line:rgba(43,90,66,.18)}
+@media (prefers-color-scheme:dark){:root{--bg:#142419;--mint:#1f3a2a;--sage:#3d6b4d;--moss:#8fd0a2;--deep:#bfe6c9;--ink:#e6f4e8;--card:rgba(255,255,255,.07);--line:rgba(191,230,201,.2)}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 600px at 15% 10%,var(--mint),transparent 60%),radial-gradient(800px 600px at 90% 90%,var(--sage),transparent 55%),var(--bg);background-attachment:fixed;line-height:1.55}
+h1,h2,h3,.big{font-family:Fraunces,Georgia,serif;font-weight:300;letter-spacing:-.01em}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:1px solid var(--line)}
+.logo{font-family:Fraunces,serif;font-size:1.4rem;font-weight:600;color:var(--deep)}
+nav{display:flex;gap:6px}
+nav button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 18px;border-radius:99px;cursor:pointer;transition:.25s}
+nav button.on,.btn.go{background:var(--deep);color:var(--bg);border-color:var(--deep)}
+nav button:hover,.btn:hover{transform:translateY(-1px)}
+:focus-visible{outline:3px solid var(--moss);outline-offset:2px}
+main>section{display:none;padding:28px 5vw 70px;max-width:1200px;margin:auto}
+main>section.on{display:block}
+/* squeeze */
+.stage{position:relative;height:min(68vh,620px);border-radius:36px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(212,235,216,.35));touch-action:none;cursor:grab;user-select:none}
+.stage.held{cursor:grabbing}
+canvas{width:100%;height:100%;display:block}
+.hud{position:absolute;left:28px;top:24px;max-width:340px;pointer-events:none}
+.hud h1{font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.05}
+.hud p{margin-top:8px;font-size:.95rem;opacity:.8}
+.gauge{position:absolute;right:26px;top:24px;bottom:24px;width:10px;border-radius:9px;background:var(--line)}
+.gauge i{position:absolute;bottom:0;left:0;right:0;border-radius:9px;background:linear-gradient(var(--moss),var(--peach));height:0}
+.facts{position:absolute;left:24px;right:60px;bottom:22px;display:flex;gap:10px;flex-wrap:wrap}
+.fact{padding:10px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);opacity:0;transform:translateY(12px);transition:.6s;font-size:.9rem}
+.fact.show{opacity:1;transform:none}
+.fact b{display:block;font-family:Fraunces,serif;font-size:1.25rem;font-weight:600;color:var(--deep)}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:.9rem}
+#status{opacity:.7}
+/* impact */
+.lead{font-size:clamp(1.8rem,4.5vw,3.2rem);line-height:1.12;max-width:20ch;margin:10px 0 28px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px;backdrop-filter:blur(10px)}
+.big{font-size:3.2rem;color:var(--deep);line-height:1}
+.card small{display:block;margin-top:8px;opacity:.75}
+.src{font-size:.78rem;opacity:.6;margin-top:10px}
+.bars .row{display:grid;grid-template-columns:54px 1fr 70px;gap:10px;align-items:center;margin:10px 0;font-size:.9rem}
+.track{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--sage),var(--moss));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.track i.hot{background:linear-gradient(90deg,var(--peach),#d98d6a)}
+.donutwrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+svg.donut{width:190px;height:190px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:6;transition:stroke-dasharray 1.6s ease}
+.legend div{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.92rem}
+.legend span{width:12px;height:12px;border-radius:50%}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs div{padding:18px;border-radius:22px}
+.vs .old{background:rgba(239,199,163,.35)}.vs .new{background:rgba(166,207,171,.4)}
+.vs h3{font-size:1.2rem;margin-bottom:6px}.vs li{margin-left:18px;font-size:.92rem}
+/* passport */
+.pass{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.pass,.vs{grid-template-columns:1fr}.hud{max-width:60%}}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px}
+dt{opacity:.65}dd{font-weight:500}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--mint);color:var(--deep);font-size:.85rem;margin:3px 3px 0 0}
+body{font-size:16px;-webkit-font-smoothing:antialiased}
+header{padding:14px 5vw}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.25rem}
+.logo:before{content:"";width:22px;height:22px;border-radius:50% 0 50% 0;background:linear-gradient(135deg,var(--sage),var(--deep))}
+nav{background:var(--card);border:1px solid var(--line);padding:4px;border-radius:99px}
+nav button{border:0;background:transparent;padding:7px 18px;font-size:.92rem}
+nav button.on{background:var(--deep);color:var(--bg)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:22px}
+.intro h2{font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.1;max-width:22ch}
+.intro p{max-width:46ch;opacity:.78}
+.stage{border-radius:28px;box-shadow:0 30px 60px -30px rgba(43,90,66,.35)}
+.hud h1{font-size:clamp(1.4rem,2.6vw,2rem)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.steps div{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-size:.88rem;opacity:.55;transition:.4s}
+.steps b{display:block;font-family:Fraunces,serif;font-weight:600;font-size:1rem;margin-bottom:2px}
+.steps div.on{opacity:1;border-color:var(--moss);background:var(--mint)}
+.card{border-radius:22px;box-shadow:0 18px 40px -28px rgba(43,90,66,.4)}
+.big{font-variant-numeric:tabular-nums}
+.pid{display:flex;gap:10px 34px;flex-wrap:wrap;padding:16px 22px;border:1px solid var(--line);border-radius:18px;background:var(--card);margin-bottom:16px;font-size:.85rem;opacity:.95}
+.pid b{display:block;font-weight:500;font-size:1rem}
+footer{max-width:1200px;margin:0 auto;padding:26px 5vw 46px;border-top:1px solid var(--line);font-size:.8rem;opacity:.75;display:grid;gap:6px}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+:root{--w:1180px;--gap:20px}
+header{padding-inline:max(5vw,calc((100% - var(--w))/2))}
+main>section{width:min(var(--w),100% - 10vw);max-width:none;margin-inline:auto;padding:40px 0 90px}
+footer{width:min(var(--w),100% - 10vw);max-width:none;padding-inline:0}
+main>section>p:first-child{font-size:.9rem;opacity:.7;margin-bottom:6px}
+.lead,.intro h2{margin-top:0}
+.lead{margin-bottom:32px;max-width:24ch}
+.intro{margin-bottom:28px}
+.tools{margin-top:16px}
+#status{margin-left:auto;text-align:right}
+.grid{gap:var(--gap);margin-bottom:var(--gap)}
+.lead+.grid{grid-template-columns:repeat(3,1fr)}
+.grid:not(.lead+.grid){grid-template-columns:repeat(2,1fr)}
+.card{display:flex;flex-direction:column;padding:28px}
+.card br{display:none}
+.card h3{margin-bottom:18px}
+.card .big+b{margin-top:12px}
+.src{margin-top:auto;padding-top:16px}
+.pass{gap:var(--gap)}
+.pass+.card{margin-top:var(--gap)!important}
+dl{grid-template-columns:minmax(130px,40%) 1fr;gap:0 20px}
+dt,dd{padding:11px 0;border-bottom:1px solid var(--line)}
+.bars .row{grid-template-columns:48px 1fr 56px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.donutwrap{justify-content:center;flex:1}
+.vs{gap:var(--gap)}
+@media(max-width:860px){.lead+.grid,.grid:not(.lead+.grid){grid-template-columns:1fr}#status{margin-left:0;text-align:left}}
+body{font-family:Nunito,system-ui,sans-serif}
+h1,h2,h3,.big,.logo,.steps b,.fact b,.hint,.btn,nav button{font-family:Fredoka,system-ui,sans-serif}
+h1,h2,h3{font-weight:500;letter-spacing:0}
+.big{font-weight:600}
+.logo{font-weight:600}
+.logo:before{width:26px;height:26px;border-radius:50% 8% 50% 8%;transition:transform .5s}
+.logo:hover:before{transform:rotate(180deg) scale(1.1)}
+nav{padding:5px}
+nav button{font-weight:500;padding:8px 20px}
+.btn{padding:10px 22px;font-weight:500;box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.go{box-shadow:0 4px 0 var(--moss)}
+.stage{border-radius:44px;border:3px solid #fff;background:radial-gradient(circle,rgba(95,154,115,.14) 1.5px,transparent 2px) 0 0/26px 26px,linear-gradient(160deg,rgba(255,255,255,.65),rgba(212,235,216,.5))}
+@media(prefers-color-scheme:dark){.stage{border-color:var(--line)}}
+.fact,.steps div,.pid{border-radius:20px}
+.fact{background:var(--mint);border:2px solid #fff}
+.steps div{border:2px solid transparent;background:var(--card)}
+.steps div.on{border-color:var(--moss)}
+.card{border-radius:32px;border:2px solid #fff;box-shadow:0 14px 0 -8px var(--line),0 24px 40px -28px rgba(43,90,66,.35)}
+@media(prefers-color-scheme:dark){.card{border-color:var(--line)}}
+.lead+.grid .card:nth-child(1){background:rgba(212,235,216,.85)}
+.lead+.grid .card:nth-child(2){background:rgba(239,199,163,.45)}
+.lead+.grid .card:nth-child(3){background:rgba(166,207,171,.5)}
+.vs div{border-radius:24px}
+.tag{padding:6px 16px;font-weight:600}
+.track,.track i{height:16px}
+.hint{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);background:var(--mint);color:var(--deep);padding:10px 22px;border-radius:99px;box-shadow:0 8px 0 -3px var(--sage);animation:bob 1.6s ease-in-out infinite;pointer-events:none;transition:opacity .4s;font-weight:500}
+.hint.off{opacity:0}
+@keyframes bob{50%{transform:translate(-50%,-62%)}}
+#cv2{position:absolute;inset:0;filter:url(#goo);pointer-events:none;opacity:0}
+.chips{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:.9rem}
+.chip{font-family:Fredoka,sans-serif;border:2px solid transparent;background:var(--card);color:var(--ink);padding:7px 18px;border-radius:99px;cursor:pointer;transition:.25s}
+.chip:hover{transform:translateY(-2px)}.chip.on{background:var(--mint);border-color:var(--moss)}
+.card{transition:transform .3s}.card:hover{transform:translateY(-4px)}
+.calc input{width:100%;accent-color:var(--moss);margin:14px 0 4px}
+.calcout{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-top:16px}
+.calcout .big{font-size:2.4rem;display:block}
+@media(max-width:860px){.calcout{grid-template-columns:1fr}}
+@media print{header,.tools{display:none}main>section{display:block!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Raksha</div>
+  <nav aria-label="Pages">
+    <button class="on" data-t="squeeze">Transformation</button>
+    <button data-t="impact">Impact</button>
+    <button data-t="passport">Passport</button>
+  </nav>
+</header>
+<main>
+
+<section id="squeeze" class="on">
+  <div class="intro"><h2>Veggie scraps become a plastic-free pouch.</h2><p>Give the Kavach pouch a gentle squeeze and watch leftover beetroot, carrot and ginger turn into a tiny, compostable leaf.</p></div>
+  <div class="stage" id="stage" aria-label="Squeeze the pouch, or press and hold here, to transform food waste into biomaterial">
+    <canvas id="cv"></canvas><canvas id="cv2"></canvas>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur stdDeviation="9" result="b"/><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></svg>
+    <div class="hud"><h1 id="stageName">Food waste</h1><p id="stageSub">Squeeze the pouch, or press and hold here.</p></div>
+    <div class="gauge"><i id="gfill"></i></div>
+    <div class="hint" id="hint">squeeze me! 🌱</div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div class="tools">
+    <button class="btn go" id="conn">Connect Arduino</button>
+    <button class="btn" id="demo">Auto demo</button>
+    <button class="btn" id="snd">Sound: off</button>
+    <span id="status">Using mouse / touch. Connect the pouch sensor with Chrome or Edge.</span>
+  </div>
+  <div class="steps"><div class="on"><b>🥕 Food waste</b>Discarded produce</div><div><b>🌀 Pulped</b>Blended with ginger</div><div><b>☀️ Cast and dried</b>Agar and glycerin</div><div><b>🍃 Biomaterial</b>Compostable film</div></div>
+  <div class="chips"><span>Highlight an ingredient:</span><button class="chip" data-k="0">Beetroot</button><button class="chip" data-k="1">Carrot</button><button class="chip" data-k="2">Ginger</button></div>
+</section>
+
+<section id="impact">
+  <p>Why this material exists</p>
+  <h2 class="lead">We waste the food, then wrap it in plastic.</h2>
+  <div class="grid">
+    <div class="card"><div class="big" data-n="1.05" data-d="2">0</div><b>billion tonnes</b><small>of food wasted worldwide in 2022, 19% of all food available to consumers.</small><p class="src">UNEP Food Waste Index Report 2024</p></div>
+    <div class="card"><div class="big" data-n="460" data-d="0">0</div><b>million tonnes</b><small>of plastic produced each year (2019), double the amount in 2000.</small><p class="src">OECD Global Plastics Outlook</p></div>
+    <div class="card"><div class="big" data-n="8" data-d="0">0</div><b>to 10% of greenhouse gases</b><small>come from food that is lost or wasted, mostly as it rots in landfill.</small><p class="src">UNEP, 2024</p></div>
+  </div>
+  <div class="grid">
+    <div class="card bars"><h3>Plastic production, million tonnes</h3>
+      <div class="row"><span>1950</span><div class="track"><i data-w="0.2"></i></div><span>2</span></div>
+      <div class="row"><span>2000</span><div class="track"><i data-w="19"></i></div><span>234</span></div>
+      <div class="row"><span>2019</span><div class="track"><i data-w="37"></i></div><span>460</span></div>
+      <div class="row"><span>2060</span><div class="track"><i class="hot" data-w="100"></i></div><span>1,231</span></div>
+      <p class="src">OECD baseline projection for 2060 if nothing changes. 1950 figure: Geyer et al., 2017.</p></div>
+    <div class="card"><h3>Where plastic ends up</h3>
+      <div class="donutwrap">
+        <svg class="donut" viewBox="0 0 36 36" id="donut" aria-hidden="true"></svg>
+        <div class="legend" id="legend"></div></div>
+      <p class="src">OECD Global Plastics Outlook, 2019 waste data.</p></div>
+  </div>
+  <div class="card"><h3>Fruit leather pouch vs plastic pouch</h3>
+    <div class="vs">
+      <div class="old"><h3>Plastic film</h3><ul><li>Made from fossil carbon</li><li>Persists for centuries</li><li>Only 9% of plastic is recycled</li></ul></div>
+      <div class="new"><h3>Raksha biomaterial</h3><ul><li>Made from food waste</li><li>Home-compostable by design</li><li>Carries its own digital passport</li></ul></div>
+    </div>
+    <p class="src">Check each figure against its source before you present it, and cite the report year on your slide.</p></div>
+  <div class="card calc" style="margin-top:20px"><h3>Your plastic pouch footprint</h3>
+    <label for="calc">Plastic pouches or wrappers you use per week: <b id="cn">7</b></label>
+    <input type="range" id="calc" min="0" max="40" value="7">
+    <div class="calcout"><div><span class="big" id="o1">0</span><small>pouches a year</small></div><div><span class="big" id="o2">0</span><small>kg of plastic a year*</small></div><div><span class="big" id="o3">0</span><small>kg of plastic in 10 years*</small></div></div>
+    <p class="src">*Assumes about 5 g per flexible pouch (change PLASTIC_G in the script). Most flexible packaging is not recycled.</p></div>
+</section>
+
+<section id="passport">
+  <p>Digital material passport</p>
+  <h2 class="lead">Everything this pouch is made of.</h2>
+  <div class="pid"><div>Passport<b>Kavach</b></div><div>Material class<b>Plant-based biomaterial</b></div><div>Status<b>Prototype</b></div><div>Issued<b>December 2026</b></div></div>
+  <div class="pass">
+    <div class="card"><h3>Batch</h3><br><dl id="batch"></dl></div>
+    <div class="card"><h3>Composition</h3><br><dl id="props"></dl>
+      <p class="src">Recipe per batch. Add measured results (thickness, tensile strength, drying time) to the PASSPORT object once you have tested them.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>End of life</h3><p id="eol" style="margin-top:8px"></p><div id="tags"></div></div>
+</section>
+
+</main>
+<footer><span><b>Raksha</b> is a research prototype exploring plastic-free packaging made from food waste.</span><span>Sources: UNEP Food Waste Index Report 2024. OECD Global Plastics Outlook (2022). Geyer, Jambeck and Law, Science Advances, 2017.</span><span>Composition is from lab experiments. End-of-life figures are estimates pending compost testing.</span></footer>
+<script>
+/* ===== EDIT THIS WITH YOUR EXPERIMENT DATA ===== */
+const PASSPORT={
+  batch:{"Batch":"Kavach","Source material":"Beetroot, carrot and ginger pulp","Gelling agent":"Agar agar (seaweed, vegan)","Plasticiser":"Glycerin","Format":"Fruit and vegetable leather pouch"},
+  props:{"Beetroot":"1 cup (fibre and colour)","Carrot":"1/2 cup (fibre and body)","Ginger":"1/4 cup (natural antimicrobial)","Glycerin":"10 ml (plasticiser, adds flexibility)","Agar agar":"5 ml (gelling agent, binds the film)","White distilled vinegar":"1 tsp (acidity regulator, preservative)"},
+  eol:"Estimated: home compostable in roughly 4 to 8 weeks, since every ingredient is plant-based. This is an estimate and has not been tested yet. No plastic, no coating, no adhesive.",
+  tags:["100% plastic free","Vegan","Food-waste derived","NFC linked"],
+  facts:[[.25,"Source","Beetroot, carrot, ginger"],[.5,"Binder","Agar agar and glycerin"],[.75,"Preserved with","Vinegar and ginger"],[.95,"End of life","Compost in weeks (estimate)"]]
+};
+const STAGES=[[0,"Food waste","Scraps that would have gone to landfill."],[.25,"Pulped","Fibres and sugars are blended into a paste."],[.5,"Cast and dried","The paste is spread thin and dried."],[.8,"Biomaterial","A flexible, compostable film."]];
+/* ================================================ */
+
+const $=s=>document.querySelector(s);
+// tabs
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,main>section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');$('#'+b.dataset.t).classList.add('on');
+  if(b.dataset.t==='impact')runImpact();
+});
+// passport
+for(const[k,v]of Object.entries(PASSPORT.batch))$('#batch').innerHTML+=`<dt>${k}</dt><dd>${v}</dd>`;
+for(const[k,v]of Object.entries(PASSPORT.props))$('#props').innerHTML+=`<dt>${k}</dt><dd>${v}</dd>`;
+$('#eol').textContent=PASSPORT.eol;
+$('#tags').innerHTML=PASSPORT.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+PASSPORT.facts.forEach(f=>$('#facts').innerHTML+=`<div class="fact" data-at="${f[0]}">${f[1]}<b>${f[2]}</b></div>`);
+
+// impact
+const FATE=[["Landfill",50,"#5f9a73"],["Mismanaged",22,"#d98d6a"],["Incinerated",19,"#efc7a3"],["Recycled",9,"#a6cfab"]];
+let ran=false;
+function runImpact(){
+  document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,d=+el.dataset.d,t0=performance.now();
+    (function f(t){const k=Math.min(1,(t-t0)/1500);el.textContent=(n*(1-Math.pow(1-k,3))).toFixed(d);if(k<1)requestAnimationFrame(f)})(t0)});
+  document.querySelectorAll('.track i').forEach(i=>{i.style.width='0';setTimeout(()=>i.style.width=i.dataset.w+'%',60)});
+  let off=0;const dn=$('#donut');dn.innerHTML='';
+  FATE.forEach(([n,v,c])=>{const k=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    k.setAttribute('cx',18);k.setAttribute('cy',18);k.setAttribute('r',15.9155);k.setAttribute('stroke',c);
+    k.setAttribute('stroke-dashoffset',-off);k.setAttribute('stroke-dasharray','0 100');dn.appendChild(k);
+    setTimeout(()=>k.setAttribute('stroke-dasharray',`${v-.6} ${100-v+.6}`),80);off+=v});
+  if(!ran){$('#legend').innerHTML=FATE.map(([n,v,c])=>`<div><span style="background:${c}"></span>${n} ${v}%</div>`).join('');ran=true}
+}
+
+// canvas art v2: scraps -> goo pulp -> film -> grown veins
+const cv=$('#cv'),c2=$('#cv2'),cx=cv.getContext('2d'),gx=c2.getContext('2d'),stage=$('#stage');
+let W,H,DPR=Math.min(2,devicePixelRatio||1),P=[],V=[],R=[],SP=[],hist=[],L,ang,ox,oy,mx=-999,my=-999,INK='#2b5a42',fc=0;
+const rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const HSL=[[335,55,58],[24,85,60],[38,58,66]]; // beetroot, carrot, ginger
+function leafPt(u,s){const w=Math.pow(Math.sin(Math.PI*u),.85)*.3*L,x=(u-.5)*L,y=s*w;return[ox+x*Math.cos(ang)-y*Math.sin(ang),oy+x*Math.sin(ang)+y*Math.cos(ang)]}
+function leafPath(c){c.beginPath();for(let i=0;i<=28;i++){const q=leafPt(i/28,-1);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}for(let i=28;i>=0;i--){const q=leafPt(i/28,1);c.lineTo(q[0],q[1])}c.closePath()}
+function build(){
+  W=cv.width=c2.width=stage.clientWidth*DPR;H=cv.height=c2.height=stage.clientHeight*DPR;
+  L=Math.min(W*.62,H*1.15);ang=-.38;ox=W*.58;oy=H*.54;P=[];V=[];INK=getComputedStyle(document.body).color;
+  for(let i=0;i<340;i++){const k=i%3,[tx,ty]=leafPt(Math.random(),rnd(-1,1)),sx=rnd(.05*W,.95*W),sy=rnd(.08*H,.92*H);
+    P.push({k,sx,sy,tx,ty,x:sx,y:sy,r:[rnd(7,12),rnd(5,8),rnd(5,9)][k]*DPR,ph:rnd(0,6.28),rot:rnd(0,6.28),sp:rnd(.6,1.4)})}
+  V.push([...leafPt(.03,0),...leafPt(.97,0),0]);
+  for(let i=1;i<10;i++){const u=i/10;for(const s of[-1,1]){const a=leafPt(u,0),b=leafPt(Math.min(.96,u+.13),s*.82),q=leafPt(Math.min(.97,u+.2),s*.6),m=[lerp(a[0],b[0],.5),lerp(a[1],b[1],.5)];
+    V.push([...a,...b,.05+u*.45]);V.push([m[0],m[1],...q,.3+u*.4])}}
+}
+let focus=-1,done=false,target=0,p=0,held=false,serialAt=0,auto=false,autoT=0,lastT=0,ringAt=0;
+function pm(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*DPR;my=(e.clientY-r.top)*DPR}
+stage.addEventListener('pointerdown',e=>{held=true;stage.classList.add('held');pm(e)});
+stage.addEventListener('pointermove',pm);stage.addEventListener('pointerleave',()=>{mx=-999});
+addEventListener('pointerup',()=>{held=false;stage.classList.remove('held')});
+addEventListener('keydown',e=>{if(e.code==='Space'&&$('#squeeze').classList.contains('on')){held=true;e.preventDefault()}});
+addEventListener('keyup',e=>{if(e.code==='Space')held=false});
+$('#demo').onclick=()=>{auto=!auto;autoT=0;$('#demo').textContent=auto?'Stop demo':'Auto demo'};
+function frame(t){
+  const sensor=performance.now()-serialAt<800;fc++;
+  if(auto){autoT+=.004;target=(Math.sin(autoT*3-1.2)+1)/2}
+  else if(!sensor){target=cl(target+(held?.012:-.008))}
+  p+=(target-p)*.07;
+  const a=ease(cl((p-.15)/.4)),b=ease(cl((p-.5)/.42)),g=Math.sin(Math.PI*cl((p-.12)/.6));
+  cx.clearRect(0,0,W,H);gx.clearRect(0,0,W,H);c2.style.opacity=g.toFixed(2);
+  if(target-lastT>.012&&t-ringAt>160){ringAt=t;const at=held&&mx>0;R.push({x:at?mx:ox,y:at?my:oy,r:12*DPR,a:.55})}
+  lastT=target;hist.push(target);if(hist.length>140)hist.shift();
+  // film with drying shimmer
+  const fa=ease(cl((p-.55)/.35));
+  if(fa>0){leafPath(cx);const gr=cx.createLinearGradient(...leafPt(0,0),...leafPt(1,0));gr.addColorStop(0,'#d4ebd8');gr.addColorStop(1,'#a6cfab');
+    cx.globalAlpha=fa;cx.fillStyle=gr;cx.fill();cx.strokeStyle='rgba(255,255,255,.85)';cx.lineWidth=3*DPR;cx.stroke();
+    cx.save();leafPath(cx);cx.clip();const s0=((t/2400)%1-.5)*L*1.4,d=[Math.cos(ang),Math.sin(ang)],c0=[ox+d[0]*s0,oy+d[1]*s0],
+      sh=cx.createLinearGradient(c0[0]-d[0]*L*.12,c0[1]-d[1]*L*.12,c0[0]+d[0]*L*.12,c0[1]+d[1]*L*.12);
+    sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.6)');sh.addColorStop(1,'rgba(255,255,255,0)');
+    cx.fillStyle=sh;cx.fillRect(0,0,W,H);cx.restore();cx.globalAlpha=1}
+  // vegetable scraps -> vortex pulp -> leaf
+  P.forEach(o=>{
+    const dx=o.sx-W/2,dy=o.sy-H*.52,r0=Math.hypot(dx,dy),th=Math.atan2(dy,dx)+a*(3+o.sp*2.5)*(1-b*.6)+t/2600*a*(1-b),
+      rr=r0*(1-.62*a)+Math.sin(t/700+o.ph)*9*DPR*a*(1-b);
+    let x=W/2+Math.cos(th)*rr+Math.sin(t/1000*o.sp+o.ph)*14*DPR*(1-a),y=H*.52+Math.sin(th)*rr+Math.cos(t/1200*o.sp+o.ph)*14*DPR*(1-a);
+    x=lerp(x,o.tx,b);y=lerp(y,o.ty,b);
+    const px=x-mx,py=y-my,d=Math.hypot(px,py),R0=120*DPR;
+    if(d<R0&&p<.6){const f=(1-d/R0)*46*DPR;x+=px/d*f;y+=py/d*f}
+    o.x+=(x-o.x)*.2;o.y+=(y-o.y)*.2;
+    const[h,s,l]=HSL[o.k],col=`hsl(${h},${s}%,${l}%)`;
+    gx.fillStyle=col;gx.beginPath();gx.arc(o.x,o.y,o.r*1.5,0,7);gx.fill();
+    cx.globalAlpha=(1-g*.9)*(1-.72*b)*(focus<0||o.k===focus?1:.15);cx.fillStyle=col;cx.save();cx.translate(o.x,o.y);cx.rotate(o.rot+th*(1-b));
+    if(o.k===0){cx.beginPath();cx.arc(0,0,o.r,0,7);cx.fill();cx.strokeStyle='hsl(335,65%,82%)';cx.lineWidth=1.5*DPR;cx.beginPath();cx.arc(0,0,o.r*.55,0,7);cx.stroke()}
+    else if(o.k===1){cx.beginPath();cx.roundRect(-o.r*1.4,-o.r*.45,o.r*2.8,o.r*.9,o.r*.45);cx.fill()}
+    else{cx.beginPath();cx.ellipse(0,0,o.r*1.2,o.r*.8,0,0,7);cx.fill();cx.beginPath();cx.ellipse(o.r*.9,-o.r*.5,o.r*.5,o.r*.4,0,0,7);cx.fill()}
+    cx.restore();
+  });
+  cx.globalAlpha=1;
+  // veins grow
+  const vp=cl((p-.7)/.3);
+  if(vp>0){cx.strokeStyle='rgba(43,90,66,.4)';cx.lineCap='round';V.forEach(v=>{const k=cl((vp-v[4]*.7)/.3);if(k>0){cx.lineWidth=(v[4]?1.2:2)*DPR;cx.beginPath();cx.moveTo(v[0],v[1]);cx.lineTo(lerp(v[0],v[2],k),lerp(v[1],v[3],k));cx.stroke()}})}
+  // pressure ripples
+  R=R.filter(r=>r.a>0);R.forEach(r=>{cx.strokeStyle=`rgba(95,154,115,${r.a})`;cx.lineWidth=3*DPR;cx.beginPath();cx.arc(r.x,r.y,r.r,0,7);cx.stroke();r.r+=3.2*DPR;r.a-=.011});
+  if(p>.98&&!done){done=true;for(let i=0;i<70;i++){const q=leafPt(Math.random(),rnd(-.8,.8));SP.push({x:q[0],y:q[1],vx:rnd(-2,2)*DPR,vy:-rnd(.5,3)*DPR,a:1,s:rnd(2,5)*DPR})}R.push({x:ox,y:oy,r:20*DPR,a:.8})}
+  if(p<.6)done=false;
+  // spores
+  if(p>.92&&fc%4===0&&SP.length<90){const q=leafPt(Math.random(),rnd(-.8,.8));SP.push({x:q[0],y:q[1],vx:rnd(-.3,.3)*DPR,vy:-rnd(.3,.9)*DPR,a:1,s:rnd(2,4)*DPR})}
+  SP=SP.filter(s=>s.a>0);SP.forEach(s=>{cx.fillStyle=`hsla(140,70%,85%,${s.a})`;cx.beginPath();cx.arc(s.x,s.y,s.s,0,7);cx.fill();s.x+=s.vx;s.y+=s.vy;s.a-=.012});
+  // happy leaf
+  if(p>.9){const al=cl((p-.9)/.1),u=L*.05;cx.save();cx.translate(ox,oy);cx.rotate(ang);cx.globalAlpha=al;
+    cx.fillStyle='rgba(239,160,150,.55)';for(const s of[-1,1]){cx.beginPath();cx.arc(s*u*2.3,u*1.1,u*.75,0,7);cx.fill()}
+    cx.fillStyle='#2b5a42';for(const s of[-1,1]){cx.beginPath();cx.arc(s*u*1.4,-u*.2,u*.42,0,7);cx.fill()}
+    cx.strokeStyle='#2b5a42';cx.lineWidth=2.4*DPR;cx.lineCap='round';cx.beginPath();cx.arc(0,u*.5,u*.8,.15*Math.PI,.85*Math.PI);cx.stroke();cx.restore()}
+  // live pressure trace
+  if(W/DPR>680){const x0=W-(26+10+30+150)*DPR,y0=48*DPR,w=150*DPR,h=34*DPR;cx.globalAlpha=.6;cx.strokeStyle=INK;cx.lineWidth=2*DPR;cx.beginPath();
+    hist.forEach((v,i)=>{const x=x0+i/139*w,y=y0+h-v*h;i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.stroke();
+    cx.fillStyle=INK;cx.font=`${11*DPR}px Nunito,sans-serif`;cx.fillText('pressure '+Math.round(target*100)+'%',x0,y0-8*DPR);cx.globalAlpha=1}
+  $('#hint').classList.toggle('off',p>.04);
+  let st=STAGES[0];STAGES.forEach(s=>{if(p>=s[0])st=s});
+  if($('#stageName').textContent!==st[1]){$('#stageName').textContent=st[1];$('#stageSub').textContent=st[2]}
+  document.querySelectorAll('.steps div').forEach((d,i)=>d.classList.toggle('on',STAGES[i]===st));
+  $('#gfill').style.height=(p*100)+'%';
+  document.querySelectorAll('.fact').forEach(f=>f.classList.toggle('show',p>=+f.dataset.at));
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',build);build();requestAnimationFrame(frame);
+
+// ===== interactivity: ingredient focus, sound, plastic calculator =====
+const ROLE=['Beetroot: fibre and colour','Carrot: fibre and body','Ginger: natural antimicrobial'];
+document.querySelectorAll('.chip[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;focus=focus===k?-1:k;
+  document.querySelectorAll('.chip[data-k]').forEach(x=>x.classList.toggle('on',+x.dataset.k===focus));
+  $('#stageSub').textContent=focus<0?[...STAGES].reverse().find(s=>p>=s[0])[2]:ROLE[focus]});
+let AC,osc,gn,snd=false;
+$('#snd').onclick=()=>{snd=!snd;$('#snd').textContent='Sound: '+(snd?'on':'off');
+  if(snd&&!AC){AC=new(window.AudioContext||window.webkitAudioContext)();osc=AC.createOscillator();gn=AC.createGain();osc.type='sine';gn.gain.value=0;osc.connect(gn).connect(AC.destination);osc.start()}
+  if(AC)snd?AC.resume():AC.suspend()};
+setInterval(()=>{if(!snd||!AC)return;const sc=[0,2,4,7,9,12,14,16],n=sc[Math.min(7,Math.floor(p*8))];
+  osc.frequency.setTargetAtTime(220*Math.pow(2,n/12),AC.currentTime,.08);gn.gain.setTargetAtTime(p>.03?.05+.06*p:0,AC.currentTime,.1)},60);
+const PLASTIC_G=5; // assumed grams per flexible pouch
+const cs=$('#calc');function calc(){const n=+cs.value,y=n*52,kg=y*PLASTIC_G/1000;
+  $('#cn').textContent=n;$('#o1').textContent=y.toLocaleString();$('#o2').textContent=kg.toFixed(1);$('#o3').textContent=(kg*10).toFixed(1)}
+cs.oninput=calc;calc();
+
+// Arduino over Web Serial: expects lines like "0.57" (0 to 1)
+$('#conn').onclick=async()=>{
+  if(!('serial'in navigator)){$('#status').textContent='Web Serial needs Chrome or Edge on desktop. Mouse / touch still works.';return}
+  try{
+    const port=await navigator.serial.requestPort();await port.open({baudRate:9600});
+    $('#status').textContent='Pouch connected. Squeeze it.';$('#conn').textContent='Connected';auto=false;
+    const rd=port.readable.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;const ls=buf.split('\n');buf=ls.pop();
+      ls.forEach(l=>{const v=parseFloat(l);if(!isNaN(v)){target=Math.max(0,Math.min(1,v));serialAt=performance.now()}})}
+  }catch(err){$('#status').textContent='Could not connect: '+err.message+'. Close the Arduino Serial Monitor and try again.'}
+};
+</script>
+</body>
+</html>

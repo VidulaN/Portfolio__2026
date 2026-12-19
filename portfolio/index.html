@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vidula Natarajan | Creative Technologist</title>
+<meta name="description" content="Vidula Natarajan: entrepreneur and creative technologist building sustainable technology and Raksha, a food-waste bio-leather brand.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<style>
+:root{--bg:#07040f;--panel:rgba(22,12,44,.72);--line:rgba(168,85,255,.28);--text:#f3ecff;--mute:#bcaee0;--v:#a855ff;--m:#ff3df0;--c:#3df5ff;--w:1120px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 600px at 80% -10%,rgba(168,85,255,.22),transparent 60%),radial-gradient(700px 500px at 0% 40%,rgba(255,61,240,.08),transparent 60%),var(--bg);color:var(--text);font:400 17px/1.65 Inter,system-ui,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.1}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+a{color:var(--c)}
+:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--v);color:#fff;padding:8px 14px;border-radius:8px;z-index:20}.skip:focus{left:8px}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--v),var(--m),var(--c));z-index:30;box-shadow:0 0 12px var(--v)}
+#glow{position:fixed;left:0;top:0;width:460px;height:460px;margin:-230px 0 0 -230px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,255,.2),transparent 65%);pointer-events:none;z-index:1}
+header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(5vw,calc((100% - var(--w))/2));background:rgba(7,4,15,.8);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--text)}.logo b{color:var(--v)}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;padding:8px 16px;border-radius:99px;font-weight:500;font-size:.95rem;white-space:nowrap;border:1px solid transparent;transition:.25s}
+nav a:hover{color:var(--text);border-color:var(--line)}
+nav a.on{color:#fff;background:rgba(168,85,255,.25);border-color:var(--v);box-shadow:0 0 18px rgba(168,85,255,.45)}
+main{position:relative;z-index:2}
+.page{display:none}.page.on{display:block;animation:pin .5s}
+@keyframes pin{from{opacity:0;transform:translateY(10px)}}
+.wrap{width:min(var(--w),100% - 10vw);margin:auto}
+section.blk{padding:70px 0 10px}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin:8px 0 22px}
+h3{font-size:1.2rem;margin-bottom:8px}
+p+p{margin-top:14px}.lede{font-size:1.15rem;color:var(--mute);max-width:62ch}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}.rv.in{opacity:1;transform:none}
+/* hero */
+.hero{position:relative;min-height:calc(100vh - 62px);display:flex;align-items:center;overflow:hidden}
+#hero-bg{position:absolute;inset:0}#hero-bg canvas{display:block}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.hero .wrap{position:relative;z-index:2;padding:60px 0;pointer-events:none}.hero a,.hero button{pointer-events:auto}
+.hero h1{font-size:clamp(2.8rem,8vw,6rem);margin:14px 0}
+.glitch{position:relative;display:inline-block}
+.glitch:before,.glitch:after{content:attr(data-text);position:absolute;left:0;top:0;opacity:0}
+.glitch:before{color:var(--m);animation:g1 5s infinite}.glitch:after{color:var(--c);animation:g2 5s infinite}
+@keyframes g1{0%,91%,100%{opacity:0}92%{opacity:.85;transform:translate(-4px,1px);clip-path:inset(8% 0 58% 0)}95%{opacity:.85;transform:translate(3px,-1px);clip-path:inset(62% 0 6% 0)}97%{opacity:0}}
+@keyframes g2{0%,92%,100%{opacity:0}93%{opacity:.85;transform:translate(4px,-1px);clip-path:inset(50% 0 20% 0)}96%{opacity:.85;transform:translate(-3px,1px);clip-path:inset(4% 0 70% 0)}98%{opacity:0}}
+.holo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(1.3rem,3vw,2rem);background:linear-gradient(90deg,var(--v),var(--c),var(--m),var(--v));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 7s linear infinite;min-height:1.3em}
+.holo:after{content:"_";color:var(--c);-webkit-text-fill-color:var(--c);animation:bl 1s steps(1) infinite}
+@keyframes shim{to{background-position:300% 0}}@keyframes bl{50%{opacity:0}}
+.hero p.lede{margin-top:16px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{font:500 .95rem 'Space Grotesk',sans-serif;text-decoration:none;color:var(--text);padding:12px 24px;border-radius:12px;border:1px solid var(--v);background:rgba(168,85,255,.12);transition:.25s;cursor:pointer}
+.btn:hover{background:var(--v);color:#fff;box-shadow:0 0 26px rgba(168,85,255,.6);transform:translateY(-2px)}
+.btn.pri{background:var(--v);color:#fff}
+.hint{margin-top:30px}
+/* cards */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;backdrop-filter:blur(8px);transition:border-color .3s,box-shadow .3s;overflow:hidden}
+.card:hover{border-color:var(--v);box-shadow:0 0 34px rgba(168,85,255,.3)}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s,border-color .3s,box-shadow .3s;text-decoration:none;color:inherit;display:block}
+.tilt:before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(168,85,255,.28),transparent 60%);opacity:0;transition:.3s;pointer-events:none}.tilt:hover:before{opacity:1}
+.card .mono{display:block;margin-bottom:12px}.card p{color:var(--mute);font-size:.98rem}
+.card .go{display:inline-block;margin-top:16px;font-weight:500;color:var(--c)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font:400 .82rem 'JetBrains Mono',monospace;padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mute);background:rgba(168,85,255,.08)}
+/* playground */
+.pgbox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.tabs button{font:500 .9rem 'Space Grotesk',sans-serif;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:8px 18px;cursor:pointer;transition:.2s}
+.tabs button.on{color:#fff;background:rgba(168,85,255,.3);border-color:var(--v)}
+.tabs span{margin-left:auto;color:var(--mute);font-size:.88rem}
+#pg,.holder{border-radius:14px;overflow:hidden;background:#0a0618;border:1px solid var(--line)}#pg canvas,.holder canvas{display:block}
+/* project pages */
+.phead{padding:70px 0 20px}
+.phead h1{font-size:clamp(2.4rem,6vw,4.4rem);margin:10px 0 14px}
+.two{display:grid;gap:26px;grid-template-columns:1.2fr 1fr;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));counter-reset:s}
+.steps .card:before{counter-increment:s;content:"0" counter(s);font:500 .8rem 'JetBrains Mono',monospace;color:var(--m);display:block;margin-bottom:10px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 18px}dt,dd{padding:10px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}
+figure img{width:100%;height:260px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block}
+figcaption{font-size:.9rem;color:var(--mute);margin-top:10px}
+.sl{display:flex;gap:14px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:200px;accent-color:var(--v)}
+.bctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}.bctl button{font:500 .88rem 'Space Grotesk',sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(168,85,255,.08);color:var(--text);cursor:pointer;transition:.2s}.bctl button:hover{background:rgba(168,85,255,.25)}.bctl .st{border-color:rgba(255,61,240,.5)}.bctl .hl{border-color:rgba(61,245,255,.5)}
+.two ol{margin:8px 0 0 20px;color:var(--mute)}.two ol li{margin:6px 0}
+.note{font-size:.88rem;color:var(--mute);margin-top:10px}
+.badge{display:inline-block;padding:6px 16px;border-radius:99px;font:500 .9rem 'Space Grotesk';border:1px solid currentColor}
+footer{position:relative;z-index:2;margin-top:90px;border-top:1px solid var(--line);padding:34px max(5vw,calc((100% - var(--w))/2)) 50px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--mute);font-size:.92rem}
+footer .links{display:flex;gap:18px}
+@media(hover:none){#glow{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="prog"></div><div id="glow" aria-hidden="true"></div>
+<header>
+  <a class="logo" href="#home" aria-label="Home">VN<b>//</b>creative</a>
+  <nav aria-label="Main">
+    <a href="#home" data-r="home">Home</a><a href="#raksha" data-r="raksha">Raksha</a><a href="#bloom" data-r="bloom">Bloom</a><a href="#memory" data-r="memory">Memory Machine</a>
+  </nav>
+</header>
+<main id="main">
+
+<!-- HOME -->
+<div class="page" id="home">
+  <section class="hero">
+    <div id="hero-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="mono">Portfolio 2026</span>
+      <h1 class="glitch" data-text="Vidula Natarajan">Vidula Natarajan</h1>
+      <div class="holo" id="role" aria-live="off"></div>
+      <p class="lede">I design technology that gives something back to the planet. I am the founder of Raksha, a bio-leather brand that turns food waste into material, and I build creative computing tools for wellbeing and climate resilience.</p>
+      <div class="btns"><a class="btn pri" href="#projects">Explore projects</a><a class="btn" href="#playground">Play with the sketches</a></div>
+      <p class="mono hint">Move your cursor. Click to send a pulse through the network.</p>
+    </div>
+  </section>
+  <div class="wrap">
+    <section class="blk" id="projects"><span class="mono rv">Selected work</span><h2 class="rv">Three projects, one thread</h2><p class="lede rv" style="margin-bottom:28px">Materials, wellbeing and agriculture. Each project asks the same question: how can technology serve people and the planet?</p>
+      <div class="grid">
+        <a class="card tilt rv" href="#raksha"><span class="mono">Biomaterials + tangible interaction</span><h3>Raksha</h3><p>My bio-leather brand, made from food waste. Its first prototype, Kavach, is a pouch you squeeze to watch scraps become a material, with an NFC digital passport.</p><div class="chips"><span class="chip">Arduino</span><span class="chip">NFC</span><span class="chip">p5.js</span></div><span class="go">View project →</span></a>
+        <a class="card tilt rv" href="#bloom"><span class="mono">Digital wellbeing</span><h3>Bloom</h3><p>A Chrome extension where a virtual plant responds to your browsing, using positive reinforcement to encourage mindful online habits.</p><div class="chips"><span class="chip">Chrome extension</span><span class="chip">Behavioural design</span></div><span class="go">View project →</span></a>
+        <a class="card tilt rv" href="#memory"><span class="mono">Climate + agriculture</span><h3>Memory Machine</h3><p>A drought prediction system built with TeleAgriculture to help farmers in Togo prepare for dry spells.</p><div class="chips"><span class="chip">Prediction</span><span class="chip">Togo</span><span class="chip">SDG 2, 13</span></div><span class="go">View project →</span></a>
+      </div>
+    </section>
+    <section class="blk" id="playground"><span class="mono rv">Interactive lab</span><h2 class="rv">Sketches I programmed in p5.js</h2>
+      <div class="pgbox rv">
+        <div class="tabs" id="pgtabs"><button class="on" data-i="0">Flow field</button><button data-i="1">Gravity wells</button><button data-i="2">Fractal bloom</button><span id="pghelp"></span></div>
+        <div id="pg" role="img" aria-label="Interactive p5.js sketch"></div>
+      </div>
+    </section>
+    <section class="blk"><span class="mono rv">About</span><h2 class="rv">Technology that gives something back</h2>
+      <div class="two"><div class="rv"><p class="lede">I am Vidula, a creative technologist and entrepreneur. I believe the best technology leaves the world in better shape than it found it, which is why my work moves between a kitchen, a code editor and a circuit board.</p>
+      <p class="lede">I am building Raksha, a bio-leather brand made from food waste such as beetroot, carrot and ginger, and I have prototyped a pouch that tells the story of its own making when you squeeze it. I also designed Bloom, a Chrome extension that grows a virtual flower to encourage calmer browsing, and Memory Machine, a drought prediction system built with TeleAgriculture for farmers in Togo.</p>
+      <p class="lede">Across all of it I work with Python, C#, machine learning, AI, Raspberry Pi and p5.js. I prototype early, test honestly, and say clearly what is proven and what is still an experiment.</p></div>
+      <div class="card rv"><h3>Toolkit</h3><div class="chips"><span class="chip">Python</span><span class="chip">C#</span><span class="chip">Machine learning</span><span class="chip">AI</span><span class="chip">Raspberry Pi</span><span class="chip">Arduino</span><span class="chip">p5.js / Processing</span><span class="chip">JavaScript</span><span class="chip">NFC</span><span class="chip">Chrome extensions</span><span class="chip">Biomaterials</span><span class="chip">Interaction design</span></div></div></div>
+    </section>
+  </div>
+</div>
+
+<!-- RAKSHA -->
+<div class="page" id="raksha"><div class="wrap">
+  <div class="phead"><span class="mono">Project 01 / Biomaterials</span><h1 class="glitch" data-text="Raksha">Raksha</h1>
+    <p class="lede">Raksha is my bio-leather brand, made from food waste. Its first prototype, Kavach, is a squeezable pouch: a pressure sensor triggers a visual story of its making, and an NFC tag opens its digital material passport.</p>
+    <div class="chips"><span class="chip">Biomaterial</span><span class="chip">Arduino</span><span class="chip">NFC</span><span class="chip">Web animation</span></div>
+    <div class="btns"><a class="btn pri" href="raksha-demo/index.html">Launch the interactive demo</a><span class="links" data-p="raksha"></span></div></div>
+  <section class="blk"><span class="mono rv">How it works</span><h2 class="rv">From squeeze to story</h2>
+    <div class="steps"><div class="card rv"><h3>Squeeze</h3><p>A pressure sensor inside the pouch reads how hard it is held.</p></div><div class="card rv"><h3>Sense</h3><p>An Arduino sends a value from 0 to 1 to the browser over USB.</p></div><div class="card rv"><h3>Visualise</h3><p>Scraps swirl into pulp, spread into a film and grow veins as pressure rises.</p></div><div class="card rv"><h3>Reveal</h3><p>An NFC tap opens a passport listing ingredients, roles and end of life.</p></div></div></section>
+  <section class="blk"><span class="mono rv">Material</span><h2 class="rv">The recipe and the experiments</h2>
+    <div class="two"><div class="card rv"><h3>Kavach batch</h3><dl><dt>Beetroot</dt><dd>1 cup, fibre and colour</dd><dt>Carrot</dt><dd>1/2 cup, fibre and body</dd><dt>Ginger</dt><dd>1/4 cup, natural antimicrobial</dd><dt>Glycerin</dt><dd>10 ml, plasticiser</dd><dt>Agar agar</dt><dd>5 ml, gelling agent</dd><dt>White vinegar</dt><dd>1 tsp, preservative</dd></dl></div>
+    <div class="card rv"><h3>Status</h3><p>Prototype. Seven material experiments so far. Compost rate, strength, water resistance and shelf life are planned tests, so the end-of-life figure is an estimate. The sensor and Arduino are a removable module and are not compostable.</p><div class="chips"><span class="chip">SDG 12.3</span><span class="chip">SDG 12.5</span><span class="chip">SDG 14.1</span></div></div></div>
+    <div class="grid" style="margin-top:20px"><figure class="rv"><img src="assets/exp1.jpg" alt="Red beetroot pulp torn into uneven pieces on baking paper" loading="lazy"><figcaption>Experiment 1: red pulp, torn into uneven pieces.</figcaption></figure><figure class="rv"><img src="assets/exp5.jpg" alt="Pale foamy mixture cast in a white silicone tray" loading="lazy"><figcaption>Experiment 5: pale cast mixture, foamy with surface bubbles.</figcaption></figure><figure class="rv"><img src="assets/exp7.jpg" alt="Dried dark red-brown fibrous biomaterial sheet on baking paper with a curling edge" loading="lazy"><figcaption>Experiment 7: latest prototype, a dried sheet with a curling edge.</figcaption></figure></div></section>
+</div></div>
+
+<!-- BLOOM -->
+<div class="page" id="bloom"><div class="wrap">
+  <div class="phead"><span class="mono">Project 02 / Digital wellbeing</span><h1 class="glitch" data-text="Bloom">Bloom</h1>
+    <p class="lede">Bloom is a Chrome extension that explores the role of technology in promoting digital wellbeing. A virtual plant responds to user behaviour, applying positive reinforcement and behavioural design to encourage more mindful online habits.</p>
+    <div class="chips"><span class="chip">Chrome extension</span><span class="chip">Behavioural design</span><span class="chip">Positive reinforcement</span><span class="chip">Manifest V3</span><span class="chip">p5.js prototype</span></div>
+    <div class="btns"><span class="links" data-p="bloom"></span></div></div>
+  <section class="blk"><span class="mono rv">Live demo</span><h2 class="rv">The real extension popup, running in your browser</h2>
+    <div class="two"><div class="rv" id="phone"><iframe id="bdemo" src="bloom-demo/popup.html" title="Bloom extension popup demo" width="400" height="600" style="border:1px solid var(--line);border-radius:22px;transform-origin:top left;background:#050d08;display:block" onload="fitPhone()"></iframe></div>
+      <div class="card rv"><h3>Try it</h3><ol><li>Click "Load sample garden", or create your own account.</li><li>Choose today's flower on the Choose screen.</li><li>Simulate browsing to fill the activity bar. At 50% the flower survives.</li></ol>
+        <div class="bctl"><button onclick="bloomMsg('seed')">🌱 Load sample garden</button><button onclick="bloomMsg('minutes')">⏱️ +5 active minutes</button><button onclick="bloomMsg('site')">🌐 Visit a new site</button><button onclick="bloomMsg('reset')">🔄 Reset demo</button></div>
+        <p class="note">This runs Bloom's real popup code with simulated storage. In the extension, a background script scores activity; here the score is estimated from active minutes and sites visited.</p></div></div></section>
+  <section class="blk"><span class="mono rv">Design exploration</span><h2 class="rv">A stress-aware flower, prototyped in p5.js</h2>
+    <div class="pgbox rv"><div class="holder" id="bl" role="img" aria-label="A p5.js flower that wilts when you rage-click or move the mouse violently and recovers with calm input"></div>
+      <div class="bctl"><button class="st" onclick="BLOOM.stress('rage_click')">💢 Rage click</button><button class="st" onclick="BLOOM.stress('frantic_type')">⌨️ Frantic typing</button><button class="st" onclick="BLOOM.stress('violent_scroll')">🏎️ Violent scroll</button><button class="hl" onclick="BLOOM.heal('calm_type')">✍️ Calm typing</button><button class="hl" onclick="BLOOM.heal('gentle_scroll')">🌊 Gentle scroll</button><button onclick="BLOOM.reset()">🔄 Reset flower</button></div>
+      <p class="note">A separate p5.js prototype that explores how the plant could respond to how you interact, not only how long you browse. Move the mouse gently or fast over the canvas, or click rapidly to rage-click. Frantic input hurts the flower and calm input heals it.</p></div></section>
+  <section class="blk"><span class="mono rv">Inside the extension</span><h2 class="rv">How Bloom works</h2>
+    <div class="grid"><div class="card rv"><span class="mono">Activity tracking</span><h3>Reads effort, not content</h3><p>A content script notices mouse, keyboard, scroll and touch activity. A minute counts as active if there was input in the last 90 seconds, and unique sites are counted.</p></div><div class="card rv"><span class="mono">Home</span><h3>Daily activity</h3><p>A progress bar tracks activity towards a 50% goal, with sites visited, active minutes and a day streak.</p></div><div class="card rv"><span class="mono">Choose</span><h3>Pick a flower</h3><p>Six flower types and custom colours. One flower is chosen each day.</p></div><div class="card rv"><span class="mono">Garden</span><h3>My garden</h3><p>A flower that survives the day is added to your garden permanently.</p></div><div class="card rv"><span class="mono">Profile</span><h3>Updates and settings</h3><p>Stats, an email log (simulated) and notification settings, with browser notifications when a flower survives or wilts.</p></div><div class="card rv"><span class="mono">Privacy</span><h3>Local by design</h3><p>Accounts and data are stored on your device with chrome.storage.local. Built on Manifest V3.</p></div></div></section>
+  <section class="blk"><span class="mono rv">Approach</span><h2 class="rv">Design principles</h2>
+    <div class="grid"><div class="card rv"><h3>Positive reinforcement</h3><p>Healthy habits are rewarded with growth, so the plant encourages instead of scolding.</p></div><div class="card rv"><h3>Behavioural design</h3><p>Small, visible feedback nudges people towards more intentional use of the web.</p></div><div class="card rv"><h3>Engaging and accessible</h3><p>The experience is meant to be enjoyable for everyone, not another source of pressure.</p></div></div>
+    <p class="lede rv" style="margin-top:26px">Bloom investigates how interactive digital experiences can support healthier relationships with technology.</p></section>
+</div></div>
+
+<!-- MEMORY MACHINE -->
+<div class="page" id="memory"><div class="wrap">
+  <div class="phead"><span class="mono">Project 03 / Climate + agriculture</span><h1 class="glitch" data-text="Memory Machine">Memory Machine</h1>
+    <p class="lede">A drought prediction system created for TeleAgriculture to help farmers in Togo prepare for dry spells and protect their harvests.</p>
+    <div class="chips"><span class="chip">Drought prediction</span><span class="chip">TeleAgriculture</span><span class="chip">Togo</span><span class="chip">SDG 2 Zero Hunger</span><span class="chip">SDG 13 Climate Action</span></div>
+    <div class="btns"><span class="links" data-p="memory"></span></div></div>
+  <section class="blk"><span class="mono rv">Concept illustration</span><h2 class="rv">From rainfall to early warning</h2>
+    <div class="pgbox rv"><div class="holder" id="mm" role="img" aria-label="Chart of soil moisture falling over twelve weeks towards a drought threshold, changing with the rainfall slider"></div>
+      <div class="sl"><label for="rain">Rainfall outlook</label><span class="mono">Dry</span><input type="range" id="rain" min="0" max="100" value="30"><span class="mono">Wet</span><span class="badge" id="risk">Risk</span></div>
+      <p class="note">A simplified illustration of how an early-warning signal works, not output from the real model.</p></div></section>
+  <section class="blk"><span class="mono rv">Why it matters</span><h2 class="rv">Planning before the dry spell</h2>
+    <div class="grid"><div class="card rv"><h3>The challenge</h3><p>Drought threatens harvests and livelihoods, and smallholder farmers often have little warning to adapt.</p></div><div class="card rv"><h3>The response</h3><p>A prediction system that turns data into an earlier signal, so farmers can plan planting, water and crops sooner.</p></div><div class="card rv"><h3>The context</h3><p>Built with TeleAgriculture for farmers in Togo, with a focus on tools that work for the people who use them.</p></div></div></section>
+</div></div>
+
+</main>
+<footer><span>© 2026 Vidula Natarajan. Built with p5.js.</span><span class="links" id="contact"></span></footer>
+
+<script>
+/* ===== EDIT THIS: leave a link empty to hide it ===== */
+const CONFIG={email:'',github:'',linkedin:'',
+  repos:{raksha:'',bloom:'',memory:''}};
+/* ==================================================== */
+const $=s=>document.querySelector(s),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const inside=p=>p.mouseX>=0&&p.mouseX<=p.width&&p.mouseY>=0&&p.mouseY<=p.height;
+// links from CONFIG
+document.querySelectorAll('.links[data-p]').forEach(e=>{const u=CONFIG.repos[e.dataset.p];if(u)e.innerHTML=`<a class="btn" href="${u}" target="_blank" rel="noopener">View on GitHub</a>`});
+$('#contact').innerHTML=[['email','Email','mailto:'+CONFIG.email],['github','GitHub',CONFIG.github],['linkedin','LinkedIn',CONFIG.linkedin]].filter(l=>CONFIG[l[0]]).map(l=>`<a href="${l[2]}" target="_blank" rel="noopener">${l[1]}</a>`).join('');
+// glow, progress, tilt
+const glow=$('#glow');let gx=0,gy=0,tx=0,ty=0;
+addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+(function g(){gx+=(tx-gx)*.12;gy+=(ty-gy)*.12;glow.style.transform=`translate(${gx}px,${gy}px)`;requestAnimationFrame(g)})();
+addEventListener('scroll',()=>{const h=document.documentElement;$('#prog').style.width=(scrollY/(h.scrollHeight-innerHeight||1)*100)+'%'},{passive:true});
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(!c||RM)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.setProperty('--ry',((x-.5)*12)+'deg');c.style.setProperty('--rx',((.5-y)*12)+'deg');c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%')});
+document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.tilt');if(c){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}});
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+// typed roles
+const ROLES=['Sustainable tech creator','Founder of Raksha','Biotech for the environment','Creative technologist'];let ri=0,ci=0,del=false,tt;
+function type(){const w=ROLES[ri];ci+=del?-1:1;$('#role').textContent=w.slice(0,ci);let d=del?35:70;if(!del&&ci===w.length){del=true;d=1500}else if(del&&ci===0){del=false;ri=(ri+1)%ROLES.length;d=300}tt=setTimeout(type,d)}
+// p5 sketches
+let heroP,pgP,blP,mmP,heroPulse=()=>{};
+const heroSk=p=>{let P=[],pulse=[];
+ p.setup=()=>{const h=$('#hero-bg');p.createCanvas(h.clientWidth,h.clientHeight);const n=Math.min(130,Math.floor(p.width/11));for(let i=0;i<n;i++)P.push({x:p.random(p.width),y:p.random(p.height),vx:p.random(-.35,.35),vy:p.random(-.35,.35)});if(RM)p.noLoop()};
+ p.draw=()=>{p.clear();p.noStroke();const MX=(p.mouseX||p.mouseY)?p.mouseX:-999,MY=p.mouseY;
+  for(const a of P){const dx=MX-a.x,dy=MY-a.y,d=Math.hypot(dx,dy);if(d<220&&d>1){a.vx+=dx/d*.012;a.vy+=dy/d*.012}
+   for(const q of pulse){const ex=a.x-q.x,ey=a.y-q.y,ed=Math.hypot(ex,ey);if(Math.abs(ed-q.r)<40&&ed>1){a.vx+=ex/ed*.5;a.vy+=ey/ed*.5}}
+   a.vx*=.985;a.vy*=.985;a.x+=a.vx;a.y+=a.vy;if(a.x<0)a.x=p.width;if(a.x>p.width)a.x=0;if(a.y<0)a.y=p.height;if(a.y>p.height)a.y=0;
+   p.fill(200,130,255,170);p.circle(a.x,a.y,3)}
+  pulse=pulse.filter(q=>(q.r+=9)<Math.max(p.width,p.height));
+  for(let i=0;i<P.length;i++){for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<120){p.stroke(168,85,255,(1-d/120)*95);p.line(P[i].x,P[i].y,P[j].x,P[j].y)}}
+   const dm=Math.hypot(P[i].x-MX,P[i].y-MY);if(dm<170){p.stroke(61,245,255,(1-dm/170)*190);p.line(P[i].x,P[i].y,MX,MY)}}};
+ p.windowResized=()=>{const h=$('#hero-bg');p.resizeCanvas(h.clientWidth,h.clientHeight)};
+ heroPulse=(x,y)=>pulse.push({x,y,r:0})};
+addEventListener('pointerdown',e=>{if(!heroP||!$('#home').classList.contains('on'))return;const r=$('#hero-bg').getBoundingClientRect();if(e.clientY>r.top&&e.clientY<r.bottom)heroPulse(e.clientX-r.left,e.clientY-r.top)});
+function br(p,len,d,g,s){const k=p.constrain(g*8-d,0,1);if(k<=0)return;p.stroke(150+d*12,90+d*18,255,210);p.strokeWeight(Math.max(1,6-d));p.line(0,0,0,-len*k);p.translate(0,-len*k);if(k<1)return;
+ if(d>=6){p.noStroke();p.fill(61,245,255,210);p.circle(0,0,5);return}for(const a of[.45,-.45]){p.push();p.rotate(a+s);br(p,len*.74,d+1,g,s);p.pop()}}
+const SK=[
+ p=>{let P=[],H=270;p.setup=()=>{p.createCanvas($('#pg').clientWidth,420);p.colorMode(p.HSB,360,100,100,100);p.background(262,60,6);for(let i=0;i<500;i++)P.push(p.createVector(p.random(p.width),p.random(p.height)));if(RM)p.noLoop()};
+  p.draw=()=>{p.noStroke();p.fill(262,60,6,8);p.rect(0,0,p.width,p.height);const t=p.frameCount*.002;
+   for(const v of P){const a=p.noise(v.x*.004,v.y*.004,t)*p.TWO_PI*2.2;let dx=Math.cos(a),dy=Math.sin(a);const mx=v.x-p.mouseX,my=v.y-p.mouseY,d=Math.hypot(mx,my);if(d<120&&d>0){dx+=mx/d*2;dy+=my/d*2}
+    v.x+=dx*1.6;v.y+=dy*1.6;p.stroke((H+v.x*.06)%360,70,100,60);p.point(v.x,v.y);if(v.x<0||v.x>p.width||v.y<0||v.y>p.height)v.set(p.random(p.width),p.random(p.height))}};
+  p.mousePressed=()=>{if(inside(p))H=p.random(250,340)};p.windowResized=()=>p.resizeCanvas($('#pg').clientWidth,420)},
+ p=>{let P=[],W=[];p.setup=()=>{p.createCanvas($('#pg').clientWidth,420);p.background(7,4,15);for(let i=0;i<260;i++)P.push({x:p.random(p.width),y:p.random(p.height),vx:p.random(-1,1),vy:p.random(-1,1)});W.push({x:p.width/2,y:210});if(RM)p.noLoop()};
+  p.draw=()=>{p.noStroke();p.fill(7,4,15,16);p.rect(0,0,p.width,p.height);
+   for(const q of P){for(const w of W){const dx=w.x-q.x,dy=w.y-q.y,d2=Math.max(dx*dx+dy*dy,500),d=Math.sqrt(d2),f=900/d2;q.vx+=dx/d*f;q.vy+=dy/d*f}
+    q.vx*=.999;q.vy*=.999;q.x+=q.vx;q.y+=q.vy;const sp=Math.hypot(q.vx,q.vy);p.stroke(120+sp*45,80,255,180);p.point(q.x,q.y);
+    if(q.x<-50||q.x>p.width+50||q.y<-50||q.y>p.height+50){q.x=p.random(p.width);q.y=p.random(p.height);q.vx=p.random(-1,1);q.vy=p.random(-1,1)}}
+   p.noFill();p.stroke(61,245,255,220);for(const w of W)p.circle(w.x,w.y,10)};
+  p.mousePressed=()=>{if(inside(p)){W.push({x:p.mouseX,y:p.mouseY});if(W.length>5)W.shift()}};p.windowResized=()=>p.resizeCanvas($('#pg').clientWidth,420)},
+ p=>{let T=[];p.setup=()=>{p.createCanvas($('#pg').clientWidth,420);T.push({x:p.width/2,t:0})};
+  p.draw=()=>{p.background(10,6,24);p.noFill();const s=(p.mouseX/p.width-.5)*.3;for(const tr of T){tr.t++;p.push();p.translate(tr.x,p.height);br(p,p.height*.2,0,Math.min(1,tr.t/150),s);p.pop()}};
+  p.mousePressed=()=>{if(inside(p)){T.push({x:p.mouseX,t:0});if(T.length>6)T.shift()}};p.windowResized=()=>p.resizeCanvas($('#pg').clientWidth,420)}];
+const HELP=['Move the mouse to push the flow. Click to change colour.','Click to add a gravity well (up to five).','Click to plant a tree. Move left and right to sway them.'];
+function mountPg(i){if(pgP)pgP.remove();pgP=new p5(SK[i],'pg');$('#pghelp').textContent=HELP[i];document.querySelectorAll('#pgtabs button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i))}
+document.querySelectorAll('#pgtabs button').forEach(b=>b.onclick=()=>mountPg(+b.dataset.i));
+const bloomSk=p=>{
+ let W=520,H=440,HP=75,ST=20,feed=[],lmx=0,lmy=0,spd=[],clk=[],pa=0,wob=0,wobT=0,lastHP=75,flash=0,flashK=null,parts=[];
+ const SL={rage_click:'Rage clicks',frantic_type:'Frantic typing',violent_scroll:'Violent scroll',mouse_slam:'Mouse slam'},HLB={calm_type:'Calm typing',gentle_scroll:'Gentle scroll'};
+ const stress=t=>{const d={rage_click:18,frantic_type:10,violent_scroll:14,mouse_slam:8}[t]||10;HP=Math.max(0,HP-d);ST=Math.min(100,ST+d*.8);feed.unshift({type:'stress',label:SL[t]||t,delta:-d,t:Date.now()});if(feed.length>4)feed.pop()};
+ const heal=t=>{HP=Math.min(100,HP+4);ST=Math.max(0,ST-3);feed.unshift({type:'heal',label:HLB[t]||t,delta:4,t:Date.now()});if(feed.length>4)feed.pop()};
+ window.BLOOM={stress,heal,reset:()=>{HP=75;ST=20;feed=[]}};
+ p.setup=()=>{W=$('#bl').clientWidth;p.createCanvas(W,H);p.textFont('Georgia');p.noStroke()};
+ p.windowResized=()=>{W=$('#bl').clientWidth;p.resizeCanvas(W,H)};
+ const mk=k=>({kind:k,x:W/2+p.random(-30,30),y:H/2,vx:p.random(-2.5,2.5),vy:p.random(-4,-1.5),size:p.random(3,7),life:60});
+ p.draw=()=>{p.background(10,6,24);p.fill(30,16,56,180);p.ellipse(W/2,H-30,180,28);pa+=.003;
+  if(HP<lastHP){wobT=14;flash=22;flashK='stress';for(let i=0;i<6;i++)parts.push(mk('stress'))}
+  if(HP>lastHP){wobT=-6;flash=22;flashK='heal';for(let i=0;i<6;i++)parts.push(mk('heal'))}
+  lastHP=HP;wob+=(wobT-wob)*.14;wobT*=.86;if(flash>0)flash--;
+  parts=parts.filter(q=>q.life>0);parts.forEach(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=.18;q.life-=2;const a=p.map(q.life,0,60,0,180);if(q.kind==='stress')p.fill(216,90,48,a);else p.fill(90,190,130,a);p.noStroke();p.circle(q.x,q.y,q.size)});
+  const cx=W/2,cy=H/2+30,wilt=p.map(HP,0,100,32,0),sh=p.map(HP,0,100,50,115);
+  p.push();p.translate(cx,cy+80);p.rotate(p.radians(wob*.35));stem(sh,wilt,HP);leaves(sh,HP,ST);p.push();p.translate(0,-sh);p.rotate(p.radians(wilt+wob));flower(HP,ST,pa);p.pop();p.pop();
+  ui();
+  if(flash>0){const a=p.map(flash,0,22,0,45);if(flashK==='stress')p.fill(216,90,48,a);else p.fill(29,158,117,a);p.noStroke();p.rect(0,0,W,H)}};
+ function stem(sh,w,hp){const g=p.map(hp,0,100,35,100);p.stroke(g*.35,g*.85,g*.35);p.strokeWeight(4.5);p.noFill();p.beginShape();p.curveVertex(0,0);p.curveVertex(0,0);p.curveVertex(Math.sin(p.radians(w*.5))*10,-sh*.5);p.curveVertex(Math.sin(p.radians(w))*14,-sh);p.curveVertex(Math.sin(p.radians(w))*14,-sh);p.endShape();p.noStroke()}
+ function leaves(sh,hp,st){const g=p.map(hp,0,100,38,105),bl=p.map(st,20,100,0,.55),lr=p.lerp(38,122,bl),lg=p.lerp(g,62,bl),lb=p.lerp(18,15,bl);p.fill(lr,lg,lb,210);
+  p.push();p.translate(7,-sh*.42);p.rotate(p.radians(35));p.ellipse(12,0,26,11);p.pop();p.push();p.translate(-7,-sh*.64);p.rotate(p.radians(-35));p.ellipse(-12,0,26,11);p.pop();p.push();p.translate(5,-sh*.78);p.rotate(p.radians(28));p.ellipse(9,0,18,8);p.pop()}
+ function flower(hp,st,ang){const n=6,pl=p.map(hp,0,100,12,34),pw=p.map(hp,0,100,6,15),bl=p.map(st,20,100,0,1),al=p.map(hp,0,100,120,255);
+  const r1=p.lerp(232,122,bl),g1=p.lerp(68,60,bl),b1=p.lerp(92,14,bl),r2=p.lerp(255,145,bl),g2=p.lerp(130,88,bl),b2=p.lerp(150,28,bl);
+  for(let i=0;i<n;i++){p.push();p.rotate(p.TWO_PI/n*i+ang);p.fill(r1,g1,b1,al);p.ellipse(0,-pl,pw,pl*2);p.pop()}
+  for(let i=0;i<n;i++){p.push();p.rotate(p.TWO_PI/n*i+ang+p.PI/n);p.fill(r2,g2,b2,al*.82);p.ellipse(0,-pl*.72,pw*.8,pl*1.45);p.pop()}
+  const cr=p.map(hp,0,100,155,245),cg=p.map(hp,0,100,115,198),cb=p.map(hp,0,100,45,64);p.fill(cr,cg,cb);p.circle(0,0,24);p.fill(cr*.72,cg*.72,cb*.72);p.circle(0,0,13);p.fill(cr*.5,cg*.5,cb*.5,180);p.circle(0,0,5)}
+ function ui(){const bx=18,by=18,bw=190;p.fill(40,30,70);p.rect(bx,by,bw,8,5);const hc=HP>60?[90,185,100]:HP>35?[200,165,55]:[210,70,55];p.fill(...hc);p.rect(bx,by,bw*(HP/100),8,5);
+  p.fill(220,205,255);p.textSize(11);p.textAlign(p.LEFT);p.text('HP  '+Math.round(HP)+'%',bx,by+22);
+  p.fill(40,30,70);p.rect(18,46,bw,6,4);const s=ST/100;p.fill(p.lerp(90,210,s),p.lerp(185,68,s),p.lerp(100,48,s));p.rect(18,46,bw*s,6,4);p.fill(200,185,240);p.text('Stress  '+Math.round(ST)+'%',18,66);
+  const sl=ST<20?'Calm':ST<45?'Tense':ST<70?'Stressed':'Very stressed',[pr,pg,pb]=ST<20?[80,180,90]:ST<45?[190,150,40]:ST<70?[220,100,40]:[210,60,50];
+  p.fill(pr,pg,pb,45);p.rect(18,70,95,17,9);p.fill(pr,pg,pb);p.textSize(10);p.textAlign(p.CENTER);p.text(sl,65,82);
+  feed.slice(0,4).forEach((ev,i)=>{const h=ev.type==='heal',age=(Date.now()-ev.t)/1000,a=p.map(Math.min(age,4),0,4,230,50);p.textAlign(p.RIGHT);p.textSize(11);p.fill(h?80:220,h?195:88,h?130:50,a);p.text(ev.label+'  '+(h?'+':'')+ev.delta+' hp',W-16,22+i*18)});
+  p.textAlign(p.CENTER);p.textSize(11);
+  if(HP<=0){p.fill(210,65,45);p.textSize(13);p.text('Your flower has wilted',W/2,H-18)}else if(HP<25){p.fill(210,100,45);p.text('Critical: too much stress',W/2,H-18)}else if(HP>80){p.fill(80,190,100);p.text('Thriving, keep it up',W/2,H-18)}else{p.fill(190,175,230);p.text('Try moving your mouse gently or use the buttons',W/2,H-18)}}
+ p.mouseMoved=()=>{if(!inside(p))return;const n=Date.now(),dx=p.mouseX-lmx,dy=p.mouseY-lmy;spd.push({t:n,v:Math.hypot(dx,dy)});spd=spd.filter(m=>n-m.t<500);const avg=spd.reduce((s,m)=>s+m.v,0)/(spd.length||1);if(spd.length>=5&&avg>55)stress('mouse_slam');lmx=p.mouseX;lmy=p.mouseY};
+ p.mousePressed=()=>{if(!inside(p))return;const n=Date.now();clk.push(n);clk=clk.filter(t=>n-t<700);if(clk.length>=5){stress('rage_click');clk=[]}}};
+const memSk=p=>{p.setup=()=>{p.createCanvas($('#mm').clientWidth,360)};p.windowResized=()=>p.resizeCanvas($('#mm').clientWidth,360);
+ p.draw=()=>{p.background(10,6,24);const r=+$('#rain').value/100,L=50,R=p.width-30,T=30,B=p.height-50,rate=.08*(1-r)+.012,m=t=>Math.max(.04,.86-rate*t+.03*Math.sin(t*1.3)),y=v=>B-v*(B-T),x=t=>L+t/12*(R-L);
+  p.stroke(60,40,100);p.strokeWeight(1);p.line(L,B,R,B);p.line(L,T,L,B);
+  p.drawingContext.setLineDash([6,6]);p.stroke(255,61,240);p.line(L,y(.3),R,y(.3));p.drawingContext.setLineDash([]);p.noStroke();p.fill(255,61,240);p.textSize(12);p.text('drought threshold',R-110,y(.3)-6);
+  p.fill(255,61,240,0);const reveal=RM?12:Math.min(12,p.frameCount/12%16);p.beginShape();p.noFill();p.stroke(168,85,255);p.strokeWeight(3);for(let t=0;t<=reveal;t+=.25)p.vertex(x(t),y(m(t)));p.endShape();
+  p.noStroke();p.fill(188,174,224);p.textSize(12);for(let t=0;t<=12;t+=3)p.text('wk '+t,x(t)-12,B+20);p.text('soil moisture',L+6,T+4);
+  const e=m(12),lv=e<.3?['High risk','#ff3df0']:e<.5?['Medium risk','#ffd23d']:['Low risk','#3df5ff'];const b=$('#risk');b.textContent=lv[0];b.style.color=lv[1]}};
+function bloomMsg(a){const f=$('#bdemo');if(f&&f.contentWindow)f.contentWindow.postMessage({bloomDemo:a},'*')}
+function fitPhone(){const w=$('#phone'),f=$('#bdemo');if(!w||!f||!w.clientWidth)return;const k=Math.min(1,w.clientWidth/400);f.style.transform=`scale(${k})`;w.style.height=600*k+'px'}
+addEventListener('resize',fitPhone);
+// routing
+const MOUNT={home(){heroP=new p5(heroSk,'hero-bg');mountPg(0);ri=0;ci=0;del=false;clearTimeout(tt);type()},bloom(){blP=new p5(bloomSk,'bl');fitPhone()},memory(){mmP=new p5(memSk,'mm')}};
+function down(){[heroP,pgP,blP,mmP].forEach(s=>s&&s.remove());heroP=pgP=blP=mmP=null;clearTimeout(tt)}
+const NAMES={home:'Vidula Natarajan | Creative Technologist',raksha:'Raksha | Vidula Natarajan',bloom:'Bloom | Vidula Natarajan',memory:'Memory Machine | Vidula Natarajan'};
+function go(){const h=(location.hash||'#home').slice(1);if(h==='projects'||h==='playground'){if(!$('#home').classList.contains('on')){location.hash='#home';return}return}
+ const id=NAMES[h]?h:'home';down();
+ document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===id);a.setAttribute('aria-current',a.dataset.r===id?'page':'false')});
+ document.title=NAMES[id];scrollTo(0,0);try{if(MOUNT[id])MOUNT[id]()}catch(e){console.warn('Sketch failed to start',e)}
+ document.querySelectorAll('#'+id+' .rv').forEach(e=>{e.classList.remove('in');io.observe(e)})}
+addEventListener('hashchange',go);go();
+</script>
+</body>
+</html>

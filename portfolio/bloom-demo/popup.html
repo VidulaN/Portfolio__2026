@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════
+       ROOT VARIABLES — Enchanted Midnight Garden
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg:          #060d08;
+      --bg2:         #0b1610;
+      --bg3:         #111e14;
+      --card:        rgba(15,28,18,0.92);
+      --card2:       rgba(20,38,24,0.85);
+      --border:      rgba(88,160,80,0.18);
+      --border2:     rgba(200,168,74,0.22);
+      --gold:        #c8a84a;
+      --gold-light:  #e8c878;
+      --gold-dim:    rgba(200,168,74,0.15);
+      --sage:        #5aaa6a;
+      --sage-light:  #7fcf8f;
+      --sage-dim:    rgba(90,170,106,0.12);
+      --cream:       #f0e6d0;
+      --cream-dim:   rgba(240,230,208,0.55);
+      --text:        #d8ccb8;
+      --text-dim:    rgba(216,204,184,0.45);
+      --success:     #60df8a;
+      --danger:      #e06060;
+      --glow-gold:   0 0 20px rgba(200,168,74,0.35), 0 0 60px rgba(200,168,74,0.12);
+      --glow-green:  0 0 20px rgba(90,200,100,0.3), 0 0 60px rgba(90,200,100,0.1);
+      --radius:      14px;
+      --radius-sm:   9px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 400px;
+      height: 600px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    button { cursor: pointer; border: none; outline: none; font-family: inherit; }
+    input  { outline: none; font-family: inherit; }
+
+    /* ═══════════════════════════════════════════════
+       PARTICLE CANVAS
+    ═══════════════════════════════════════════════ */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ═══════════════════════════════════════════════
+       APP WRAPPER
+    ═══════════════════════════════════════════════ */
+    #app {
+      position: relative;
+      width: 400px;
+      height: 600px;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SCREENS
+    ═══════════════════════════════════════════════ */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SCROLLABLE CONTENT AREA
+    ═══════════════════════════════════════════════ */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    .scroll-area::-webkit-scrollbar { width: 4px; }
+    .scroll-area::-webkit-scrollbar-track { background: transparent; }
+    .scroll-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* ═══════════════════════════════════════════════
+       BOTTOM NAV
+    ═══════════════════════════════════════════════ */
+    #bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      display: none;
+      align-items: center;
+      justify-content: space-around;
+      background: linear-gradient(0deg, rgba(6,13,8,0.98) 0%, rgba(8,16,10,0.9) 100%);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    #bottom-nav.visible { display: flex; }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 18px;
+      background: none;
+      color: var(--text-dim);
+      font-size: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      transition: all 0.25s ease;
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active {
+      color: var(--gold);
+    }
+    .nav-btn.active svg { filter: drop-shadow(0 0 6px rgba(200,168,74,0.6)); }
+
+    /* ═══════════════════════════════════════════════
+       ──── AUTH SCREEN ────
+    ═══════════════════════════════════════════════ */
+    #screen-auth {
+      background: radial-gradient(ellipse at 30% 20%, rgba(40,80,30,0.5) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 80%, rgba(80,50,10,0.3) 0%, transparent 60%),
+                  var(--bg);
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .auth-logo .logo-flower {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 10px;
+      animation: logoFloat 4s ease-in-out infinite;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50%       { transform: translateY(-6px) rotate(2deg); }
+    }
+    .auth-logo h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--cream);
+      line-height: 1;
+      text-shadow: var(--glow-gold);
+    }
+    .auth-logo p {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 100%;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      background: rgba(0,0,0,0.35);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      border-radius: 8px;
+      color: var(--text-dim);
+      font-size: 13px;
+      font-weight: 500;
+      background: none;
+      transition: all 0.25s ease;
+    }
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(200,168,74,0.2), rgba(200,168,74,0.08));
+      color: var(--gold-light);
+      box-shadow: 0 0 0 1px rgba(200,168,74,0.25);
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--cream);
+      font-size: 13px;
+      transition: all 0.2s ease;
+    }
+    .form-input::placeholder { color: var(--text-dim); }
+    .form-input:focus {
+      border-color: rgba(200,168,74,0.45);
+      background: rgba(0,0,0,0.55);
+      box-shadow: 0 0 0 3px rgba(200,168,74,0.08);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      background: linear-gradient(135deg, #c8a84a 0%, #a07830 100%);
+      color: #1a1000;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(200,168,74,0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 28px rgba(200,168,74,0.45);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .auth-error {
+      color: var(--danger);
+      font-size: 11.5px;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 16px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       ──── HOME SCREEN ────
+    ═══════════════════════════════════════════════ */
+    #screen-home {
+      padding-bottom: 62px;
+    }
+
+    .home-header {
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .home-header-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+    }
+    .home-header-left p {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+    .streak-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--gold-light);
+    }
+
+    .today-flower-section {
+      padding: 22px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .flower-display-large {
+      width: 120px;
+      height: 140px;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .flower-display-large svg {
+      width: 100%;
+      height: 100%;
+      animation: flowerBreathe 5s ease-in-out infinite;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+    }
+    @keyframes flowerBreathe {
+      0%, 100% { transform: scale(1) rotate(-1deg); }
+      50%       { transform: scale(1.06) rotate(1deg); }
+    }
+
+    .flower-name-badge {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--cream);
+      letter-spacing: 0.05em;
+    }
+    .flower-status-text {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .no-flower-prompt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .no-flower-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--sage-dim);
+      border: 1px dashed var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      animation: pulseEmpty 3s ease-in-out infinite;
+    }
+    @keyframes pulseEmpty {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(90,170,106,0.2); }
+      50%       { box-shadow: 0 0 0 12px rgba(90,170,106,0); }
+    }
+    .no-flower-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      color: var(--cream-dim);
+    }
+    .btn-choose-now {
+      padding: 10px 22px;
+      background: linear-gradient(135deg, rgba(90,170,106,0.25), rgba(40,80,40,0.2));
+      border: 1px solid rgba(90,200,100,0.3);
+      border-radius: 99px;
+      color: var(--sage-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.25s ease;
+      box-shadow: var(--glow-green);
+    }
+    .btn-choose-now:hover {
+      background: linear-gradient(135deg, rgba(90,170,106,0.35), rgba(40,80,40,0.3));
+      transform: translateY(-1px);
+    }
+
+    /* Activity Bar */
+    .activity-section {
+      margin: 0 20px 16px;
+      padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .activity-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .activity-header span {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+    .activity-score-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .progress-track {
+      height: 8px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--sage) 0%, var(--gold) 100%);
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 0 12px rgba(200,168,74,0.4);
+      position: relative;
+    }
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 6px; height: 100%;
+      background: rgba(255,255,255,0.3);
+      border-radius: 99px;
+    }
+    .activity-legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .activity-legend span {
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+    .activity-target-label {
+      font-size: 10px;
+      color: var(--gold);
+    }
+
+    /* Stats strip */
+    .stats-strip {
+      display: flex;
+      gap: 10px;
+      margin: 0 20px 16px;
+    }
+    .stat-card {
+      flex: 1;
+      padding: 12px 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       ──── CHOOSE FLOWER SCREEN ────
+    ═══════════════════════════════════════════════ */
+    #screen-choose { padding-bottom: 62px; }
+
+    .screen-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .screen-header h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+      letter-spacing: 0.04em;
+    }
+    .screen-header p {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Preview */
+    .choose-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 20px 16px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(90,170,106,0.08) 0%, transparent 70%);
+    }
+    .preview-flower {
+      width: 100px;
+      height: 118px;
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
+      animation: flowerBreathe 5s ease-in-out infinite;
+    }
+    .preview-flower svg { width: 100%; height: 100%; }
+
+    /* Color picker */
+    .color-section {
+      padding: 0 20px 14px;
+    }
+    .color-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+    .color-palettes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .color-swatch.selected {
+      border-color: var(--cream);
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,0,0.5);
+    }
+    .custom-color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .custom-color-label {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    input[type="color"] {
+      width: 36px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: none;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    /* Flower grid */
+    .flower-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 0 20px 16px;
+    }
+    .flower-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .flower-card:hover {
+      border-color: rgba(200,168,74,0.3);
+      background: var(--card2);
+      transform: translateY(-2px);
+    }
+    .flower-card.selected {
+      border-color: var(--gold);
+      background: var(--gold-dim);
+      box-shadow: 0 0 0 1px var(--gold), var(--glow-gold);
+    }
+    .flower-card-svg {
+      width: 52px;
+      height: 62px;
+      margin: 0 auto 6px;
+    }
+    .flower-card-svg svg { width: 100%; height: 100%; }
+    .flower-card-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .flower-card.selected .flower-card-name { color: var(--gold-light); }
+
+    /* Plant button */
+    .plant-btn-wrap { padding: 0 20px 20px; }
+    .btn-plant {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #5aaa6a 0%, #2a6e3a 100%);
+      color: #e8f5ea;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      transition: all 0.25s ease;
+      box-shadow: var(--glow-green);
+    }
+    .btn-plant:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(90,170,106,0.45);
+    }
+    .btn-plant:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Already planted notice */
+    .already-planted {
+      margin: 0 20px 14px;
+      padding: 12px 16px;
+      background: var(--gold-dim);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════════════════════
+       ──── GARDEN SCREEN ────
+    ═══════════════════════════════════════════════ */
+    #screen-garden { padding-bottom: 62px; }
+
+    .garden-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 400px;
+      gap: 14px;
+      text-align: center;
+      padding: 30px;
+    }
+    .garden-empty .empty-icon { font-size: 48px; }
+    .garden-empty h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      color: var(--cream-dim);
+    }
+    .garden-empty p { font-size: 12px; color: var(--text-dim); max-width: 240px; }
+
+    .garden-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px 16px 16px;
+    }
+    .garden-flower-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px 10px;
+      text-align: center;
+      transition: all 0.25s ease;
+      animation: bloomIn 0.5s ease both;
+    }
+    @keyframes bloomIn {
+      from { opacity: 0; transform: scale(0.7) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .garden-flower-card:hover {
+      border-color: rgba(200,168,74,0.25);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .garden-flower-svg {
+      width: 60px;
+      height: 70px;
+      margin: 0 auto 6px;
+    }
+    .garden-flower-svg svg { width: 100%; height: 100%; }
+    .garden-flower-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 2px;
+    }
+    .garden-flower-date {
+      font-size: 9.5px;
+      color: var(--text-dim);
+    }
+
+    /* Garden count header bar */
+    .garden-count-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .garden-count-bar h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .garden-count-badge {
+      background: var(--sage-dim);
+      border: 1px solid rgba(90,200,100,0.25);
+      border-radius: 99px;
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sage-light);
+    }
+
+    /* ═══════════════════════════════════════════════
+       ──── PROFILE SCREEN ────
+    ═══════════════════════════════════════════════ */
+    #screen-profile { padding-bottom: 62px; }
+
+    .profile-hero {
+      padding: 24px 20px 20px;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, rgba(200,168,74,0.1) 0%, transparent 70%);
+      border-bottom: 1px solid var(--border);
+    }
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      background: var(--gold-dim);
+      border: 2px solid var(--border2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 32px;
+    }
+    .profile-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    .profile-email {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 16px 20px 14px;
+    }
+
+    .section-title {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-dim);
+      padding: 0 20px;
+      margin-bottom: 8px;
+    }
+
+    /* Email log */
+    .email-log {
+      padding: 0 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .email-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+    .email-item-subject {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-bottom: 3px;
+    }
+    .email-item-body {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.45;
+      margin-bottom: 5px;
+    }
+    .email-item-date {
+      font-size: 10px;
+      color: rgba(200,168,74,0.5);
+    }
+    .no-emails {
+      text-align: center;
+      padding: 20px;
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    /* Settings toggles */
+    .settings-section {
+      padding: 0 20px 16px;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row-text { font-size: 13px; color: var(--text); }
+    .setting-row-desc { font-size: 10.5px; color: var(--text-dim); margin-top: 1px; }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: all 0.25s ease;
+    }
+    .toggle input:checked + .toggle-slider {
+      background: rgba(200,168,74,0.2);
+      border-color: rgba(200,168,74,0.4);
+    }
+    .toggle input:checked + .toggle-slider::before {
+      left: calc(100% - 17px);
+      background: var(--gold);
+    }
+
+    .btn-logout {
+      margin: 0 20px 20px;
+      width: calc(100% - 40px);
+      padding: 11px;
+      background: rgba(220,80,80,0.1);
+      border: 1px solid rgba(220,80,80,0.25);
+      border-radius: var(--radius-sm);
+      color: #e08080;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .btn-logout:hover {
+      background: rgba(220,80,80,0.18);
+    }
+
+    /* ═══════════════════════════════════════════════
+       TOAST NOTIFICATIONS
+    ═══════════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(20,38,24,0.98);
+      border: 1px solid var(--border2);
+      border-radius: 99px;
+      padding: 9px 20px;
+      font-size: 12.5px;
+      color: var(--gold-light);
+      white-space: nowrap;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ═══════════════════════════════════════════════
+       SURVIVED OVERLAY
+    ═══════════════════════════════════════════════ */
+    #survived-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,13,8,0.95);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      text-align: center;
+      padding: 30px;
+    }
+    #survived-overlay.show { opacity: 1; pointer-events: all; }
+    .survived-flower {
+      width: 130px;
+      height: 150px;
+      animation: survivalBoom 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+    }
+    @keyframes survivalBoom {
+      from { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .survived-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cream);
+      text-shadow: var(--glow-gold);
+    }
+    .survived-desc { font-size: 13px; color: var(--text-dim); max-width: 260px; }
+    .btn-survived-close {
+      padding: 11px 28px;
+      background: linear-gradient(135deg, #c8a84a, #a07830);
+      color: #1a1000;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════════════ */
+    .hidden { display: none !important; }
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 20px 14px;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="app">
+
+  <!-- ══ AUTH SCREEN ══════════════════════════════ -->
+  <div id="screen-auth" class="screen active">
+    <div class="auth-logo">
+      <div class="logo-flower" id="auth-logo-flower"></div>
+      <h1>BLOOM</h1>
+      <p>Your Digital Garden</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="form-login">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="login-email" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn-primary" onclick="handleLogin()">Enter the Garden →</button>
+        <div class="auth-error" id="login-error"></div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="form-register" class="hidden">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" id="reg-name" placeholder="Lily, Rose, or anything..." autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="reg-email" placeholder="your@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="reg-password" placeholder="Choose a password" autocomplete="new-password">
+        </div>
+        <button class="btn-primary" onclick="handleRegister()">Plant My First Seed →</button>
+        <div class="auth-error" id="reg-error"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ HOME SCREEN ══════════════════════════════ -->
+  <div id="screen-home" class="screen">
+    <div class="home-header">
+      <div class="home-header-left">
+        <h2 id="home-greeting">Good morning 🌿</h2>
+        <p id="home-date">Today's garden awaits</p>
+      </div>
+      <div class="streak-badge">
+        🔥 <span id="home-streak">0</span> day streak
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Today's flower -->
+      <div class="today-flower-section" id="today-flower-section">
+        <!-- Filled by JS -->
+      </div>
+
+      <!-- Activity bar -->
+      <div class="activity-section">
+        <div class="activity-header">
+          <span>Today's Activity</span>
+          <span class="activity-score-num"><span id="activity-score-val">0</span>%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="activity-bar" style="width:0%"></div>
+        </div>
+        <div class="activity-legend">
+          <span id="activity-detail">Browsing to keep your flower alive</span>
+          <span class="activity-target-label">Goal: 50%</span>
+        </div>
+      </div>
+
+      <!-- Stats strip -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-num" id="stat-garden">0</div>
+          <div class="stat-label">In Garden</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="stat-sites">0</div>
+          <div class="stat-label">Sites Today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CHOOSE FLOWER SCREEN ════════════════════ -->
+  <div id="screen-choose" class="screen">
+    <div class="screen-header">
+      <h2>Choose Your Flower</h2>
+      <p>Pick one flower to nurture today</p>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Preview -->
+      <div class="choose-preview">
+        <div class="preview-flower" id="preview-flower"></div>
+      </div>
+
+      <!-- Already planted notice -->
+      <div class="already-planted hidden" id="already-planted-notice">
+        🌱 Today's flower has already been planted — check back tomorrow!
+      </div>
+
+      <!-- Color palette -->
+      <div class="color-section">
+        <div class="color-label">Flower Colour</div>
+        <div class="color-palettes" id="color-palettes">
+          <!-- Swatches injected by JS -->
+        </div>
+        <div class="custom-color-row">
+          <span class="custom-color-label">Custom:</span>
+          <input type="color" id="custom-color-input" value="#ff6b9d">
+        </div>
+      </div>
+
+      <!-- Flower type grid -->
+      <div class="flower-grid" id="flower-grid">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Plant button -->
+      <div class="plant-btn-wrap">
+        <button class="btn-plant" id="btn-plant" onclick="plantFlower()">
+          🌱 Plant in My Garden
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GARDEN SCREEN ════════════════════════════ -->
+  <div id="screen-garden" class="screen">
+    <div class="garden-count-bar">
+      <h2>My Garden</h2>
+      <div class="garden-count-badge" id="garden-count">0 flowers</div>
+    </div>
+    <div class="scroll-area">
+      <div class="garden-grid" id="garden-grid">
+        <!-- Flowers injected by JS -->
+      </div>
+      <div class="garden-empty hidden" id="garden-empty">
+        <div class="empty-icon">🌱</div>
+        <h3>Your garden is empty</h3>
+        <p>Choose a flower and keep it alive by browsing actively today. It will bloom into your garden tomorrow!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PROFILE SCREEN ═══════════════════════════ -->
+  <div id="screen-profile" class="screen">
+    <div class="scroll-area">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profile-avatar">🌸</div>
+        <div class="profile-name" id="profile-name">Gardener</div>
+        <div class="profile-email" id="profile-email">your@email.com</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="profile-stats">
+        <div class="stat-card">
+          <div class="stat-num" id="p-stat-flowers">0</div>
+          <div class="stat-label">Flowers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="p-stat-streak">0</div>
+          <div class="stat-label">Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="p-stat-days">0</div>
+          <div class="stat-label">Days Active</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Email log -->
+      <div class="section-title">Email Updates</div>
+      <div class="email-log" id="email-log">
+        <!-- Injected by JS -->
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Settings -->
+      <div class="section-title">Settings</div>
+      <div class="settings-section">
+        <div class="setting-row">
+          <div>
+            <div class="setting-row-text">Email Notifications</div>
+            <div class="setting-row-desc">Get progress updates & flower reports</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-emails" checked onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-row-text">Browser Notifications</div>
+            <div class="setting-row-desc">Alerts when your flower survives</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="toggle-notifs" checked onchange="saveSettings()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-logout" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- Bottom Nav -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="navTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+      <polyline points="9,22 9,12 15,12 15,22"/>
+    </svg>
+    Home
+  </button>
+  <button class="nav-btn" id="nav-choose" onclick="navTo('choose')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+    </svg>
+    Choose
+  </button>
+  <button class="nav-btn" id="nav-garden" onclick="navTo('garden')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M12 22V12"/>
+      <path d="M12 12C12 12 7 10 5 6c4.5-1 7 3 7 6z"/>
+      <path d="M12 12C12 12 17 10 19 6c-4.5-1-7 3-7 6z"/>
+      <path d="M5 22h14"/>
+    </svg>
+    Garden
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="navTo('profile')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </svg>
+    Profile
+  </button>
+</nav>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Survived overlay -->
+<div id="survived-overlay">
+  <div class="survived-flower" id="survived-flower-display"></div>
+  <div class="survived-title">🌸 Your flower survived!</div>
+  <div class="survived-desc" id="survived-desc">Your flower has bloomed and been added to your garden forever.</div>
+  <button class="btn-survived-close" onclick="closeSurvivedOverlay()">View My Garden →</button>
+</div>
+
+<script src="chrome-shim.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
